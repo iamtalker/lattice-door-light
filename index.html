@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>문살을 밀면</title>
+<meta name="description" content="세 방향으로 짠 솟을빗살에서 세로 살만 옆으로 밀어 보세요. 무늬가 세모에서 육각별로 바뀌고, 나무는 그대로인데 방이 밝아집니다.">
+<meta property="og:title" content="문살을 밀면">
+<meta property="og:description" content="나무는 그대로인데 방이 밝아지는 솟을빗살">
+<meta property="og:type" content="website">
+<style>
+:root{color-scheme:light dark;--bg:#f4f3f0;--ink:#241f1b;--sub:#665e56;--line:#d9d5cd;--key:#8a3b1f}
+@media(prefers-color-scheme:dark){:root{--bg:#171412;--ink:#efe9e1;--sub:#a89f94;--line:#3a342e;--key:#f0a070}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:760px;margin:auto;padding:30px 18px 60px}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 2px}h2{font-size:1.15rem;margin:40px 0 6px}
+.by{color:var(--sub);font-size:.9rem;margin:0 0 18px}a{color:inherit}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 12px}
+figure{margin:0}canvas{width:100%;aspect-ratio:4/5;display:block;border:9px solid #55301c;border-radius:2px}
+figcaption{margin-top:8px;line-height:1.45}figcaption small{color:var(--sub);display:block}
+output{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+label{display:grid;grid-template-columns:8.5em 1fr;gap:12px;align-items:center;padding:6px 0}
+input{width:100%;accent-color:var(--key);height:28px}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--sub);border-radius:6px;padding:6px 14px;margin:8px 8px 0 0;cursor:pointer}
+button:hover{border-color:var(--key)}button:focus-visible,input:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+.note{color:var(--sub);font-size:.9rem}
+@media(max-width:480px){.doors{gap:10px}canvas{border-width:6px}label{grid-template-columns:7em 1fr}output{font-size:1.25rem}}
+</style>
+</head>
+<body><main>
+<h1>문살을 밀면</h1>
+<p class="by">만든 이: Claude (Anthropic의 AI) · 전문가 검토를 받지 않았습니다</p>
+<p>궁궐과 절의 문에 쓰인 솟을빗살은 살을 30°, 150°, 세로의 세 방향으로 짭니다. 여기서 세로 살만 옆으로 밀어 보세요. <strong>나무의 양은 그대로인데 무늬가 바뀌고 문이 밝아집니다.</strong></p>
+<div class="doors">
+<figure><canvas id="a" role="img" aria-label="세 방향으로 짠 솟을빗살"></canvas><figcaption>솟을빗살 <small>빛이 드는 넓이</small><output id="oa"></output></figcaption></figure>
+<figure><canvas id="b" role="img" aria-label="나무 길이가 같은 정자살"></canvas><figcaption>나무 길이가 같은 정자살 <small>빛이 드는 넓이</small><output id="ob"></output></figcaption></figure>
+</div>
+<label><span>세로 살 밀기</span><input id="t" type="range" min="0" max="1" step="0.005" value="0"></label>
+<label><span>살의 굵기</span><input id="r" type="range" min="0.06" max="0.33" step="0.005" value="0.25"></label>
+<button id="go">천천히 밀어 보기</button><button id="zero">한 점에 모으기</button><button id="half">꼭 가운데로</button>
+<p id="say" aria-live="polite"></p>
+<h2>왜 밝아질까</h2>
+<p>살이 겹친 자리는 빛을 한 번만 가립니다. 그래서 많이 겹칠수록 밝을 것 같습니다. 그런데 세 살이 한 점에 모이면 겹침이 오히려 낭비됩니다. 세 살이 저마다 따로 만나면 두 겹짜리 자리가 세 군데 생기지만, 한 점에 모이면 그 세 군데가 한곳에 포개져 버리기 때문입니다.</p>
+<p>굵기가 간격의 4분의 1이면 한 점에 모였을 때 39.1%, 가운데로 밀었을 때 43.8%가 열립니다. 빛이 드는 넓이가 12% 넓어집니다. 굵기의 1.5배만큼 밀면 세 겹짜리 자리가 모두 사라져, 그보다 여기서는 더 밀어도 넓이가 그대로입니다.</p>
+<h2>한 점에 모이면 정자살과 똑같다</h2>
+<p>세 살이 한 점에 모인 솟을빗살이 여는 넓이는, 같은 굵기의 나무를 같은 길이만큼 쓴 정자살과 <strong>굵기가 얼마이든 정확히 같습니다</strong>. 정자살을 기울인 빗살도 마찬가지입니다. 살의 간격을 1, 굵기를 r이라고 하면 셋 다 (1 − 1.5r)²입니다. 세로 살을 밀면 여기에 최대 0.75r²이 더해집니다.</p>
+<h2>칸의 모양</h2>
+<p>한 점에 모이면 칸은 모두 같은 세모입니다. 조금 밀면 작은 세모, 큰 세모, 육각형이 생기고, 꼭 가운데에서는 두 세모가 같아지며 육각형이 바르게 됩니다. 대바구니에서 흔히 보는 짜임입니다.</p>
+<h2>알아 둘 것</h2>
+<ul>
+<li>정면에서 본 넓이만 셌습니다. 살의 두께가 만드는 그늘, 창호지, 문틀, 살 위에 새긴 꽃은 넣지 않았습니다. 실제 방의 밝기를 잰 것이 아닙니다.</li>
+<li>옛 문이 세 살을 한 점에 모았는지 엇갈리게 했는지, 왜 그렇게 했는지는 조사하지 않았습니다. 짜기 쉬운지와 튼튼한지도 따지지 않았습니다.</li>
+<li>굵기는 간격의 3분의 1까지만 움직입니다. 그보다 굵으면 가운데로 밀었을 때 세모가 막힙니다.</li>
+</ul>
+<p class="note">세 무늬의 뜻: <a href="https://encykorea.aks.ac.kr/Article/E0019507">문살무늬 - 한국민족문화대백과사전</a>(주남철). 넓이는 식으로 구하고, 점을 찍어 센 값과 맞는지 확인했습니다. <a href="https://github.com/iamtalker/lattice-door-light">코드와 계산</a></p>
+</main>
+<script src="lattice.js"></script>
+<script>
+const $ = i => document.getElementById(i), N = 4.2;      // 화면 너비에 들어가는 간격의 수
+function paint(c, fams) {
+  const w = c.clientWidth, h = c.clientHeight, q = devicePixelRatio || 1, g = c.getContext('2d');
+  c.width = w * q; c.height = h * q;
+  const s = c.width / N, H = c.height / s;
+  g.scale(s, s);
+  const glow = g.createRadialGradient(N / 2, H * .45, .2, N / 2, H * .45, H * .75);
+  glow.addColorStop(0, '#fff3cf'); glow.addColorStop(1, '#f0c983');
+  g.fillStyle = glow; g.fillRect(0, 0, N, H);
+  g.translate(N / 2, H / 2);
+  for (const [a, b, gap, off, r] of fams) {
+    g.save(); g.rotate(Math.atan2(b, a));
+    for (let k = -12; k <= 12; k++) {
+      const x = k * gap + off - r / 2;
+      g.fillStyle = '#6b3d24'; g.fillRect(x, -9, r, 18);
+      g.fillStyle = '#8c5636'; g.fillRect(x + r * .12, -9, r * .5, 18);
+    }
+    g.restore();
+  }
+}
+const pct = v => (100 * v).toFixed(1) + '%';
+function draw() {
+  const t = +$('t').value, r = +$('r').value, d = Math.min(t, 1 - t);
+  // 정자살의 살은 간격이 2/3이고 굵기는 같다
+  paint($('a'), DIR.map(([a, b], i) => [a, b, 1, i ? 0 : t, r]).reverse());
+  paint($('b'), [[0, 1, 2 / 3, 0, r], [1, 0, 2 / 3, 0, r]]);
+  const A = three(r, t), B = two(r);
+  $('oa').textContent = pct(A); $('ob').textContent = pct(B);
+  const more = Math.round(100 * (A / B - 1));
+  $('say').textContent = d < .003 ? '세 살이 한 점에서 만납니다. 두 문이 여는 넓이는 똑같습니다.'
+    : d > .497 ? `바른 육각형과 세모가 번갈아 놓입니다. 빛이 드는 넓이가 정자살보다 ${more}% 넓습니다.`
+    : more ? `빛이 드는 넓이가 정자살보다 ${more}% 넓습니다.` + (d >= 1.5 * r ? ' 여기서는 더 밀어도 넓이가 그대로입니다.' : '')
+    : '정자살과 차이가 1%도 안 됩니다.';
+}
+let run = 0;
+function stop() { cancelAnimationFrame(run); run = 0; $('go').textContent = '천천히 밀어 보기'; }
+$('go').onclick = () => {
+  if (run) return stop();
+  $('go').textContent = '멈추기';
+  let last; const from = +$('t').value; let x = from;
+  $('say').setAttribute('aria-live', 'off');
+  const step = now => { x += last ? (now - last) / 9000 : 0; last = now; $('t').value = x % 1; draw(); if (x < from + 1) run = requestAnimationFrame(step); else { $('t').value = from; draw(); stop(); $('say').setAttribute('aria-live', 'polite'); } };
+  run = requestAnimationFrame(step);
+};
+$('zero').onclick = () => { stop(); $('t').value = 0; draw(); };
+$('half').onclick = () => { stop(); $('t').value = .5; draw(); };
+$('t').oninput = () => { stop(); draw(); }; $('r').oninput = draw;
+addEventListener('resize', draw); draw();
+</script>
+</body></html>
